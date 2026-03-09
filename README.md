@@ -1,6 +1,6 @@
 # Email Notification Service (Test Assignment Skeleton)
 
-REST API skeleton in Go for sending emails through an external provider (Mailgun) and returning notification history from in-memory storage.
+REST API skeleton in Go for sending emails through SMTP (`net/smtp`) and returning notification history from in-memory storage.
 
 This project contains only architecture, interfaces, and function stubs. Business logic is intentionally not implemented.
 
@@ -94,7 +94,7 @@ Error response example:
 ## Run Instructions
 
 1. Copy environment variables from `.env.example`.
-2. Set required variables for provider integration.
+2. Set required SMTP variables.
 3. Start the application:
 
 ```bash
@@ -103,18 +103,16 @@ go run cmd/main.go
 
 ## Required Environment Variables
 
-Mailgun option:
+SMTP configuration:
 
 ```env
-MAILGUN_API_KEY=your_mailgun_api_key
-MAILGUN_DOMAIN=your_mailgun_domain
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=your@gmail.com
+SMTP_PASSWORD=your_app_password
 ```
 
-SendGrid option:
-
-```env
-SENDGRID_API_KEY=your_sendgrid_api_key
-```
+For Gmail, use App Password, not your regular password.
 
 Optional server variable:
 

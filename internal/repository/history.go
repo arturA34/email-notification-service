@@ -16,13 +16,16 @@ type HistoryRepository struct {
 }
 
 func NewHistoryRepository() *HistoryRepository {
-	panic("not implemented")
+	return &HistoryRepository{
+		Records: make([]model.EmailRecord, 0),
+	}
 }
 
 func (r *HistoryRepository) Save(ctx context.Context, record model.EmailRecord) error {
-	panic("not implemented")
+	r.Records = append(r.Records, record)
+	return nil
 }
 
 func (r *HistoryRepository) List(ctx context.Context) ([]model.EmailRecord, error) {
-	panic("not implemented")
+	return r.Records, nil
 }

@@ -2,26 +2,47 @@ package mailclient
 
 import (
 	"context"
+	"net/smtp"
 
 	"email-notification-service/internal/model"
-
-	mailgun "github.com/mailgun/mailgun-go/v4"
 )
+
+var _ = smtp.PlainAuth
 
 type EmailClient interface {
 	Send(ctx context.Context, req model.EmailRequest) error
 }
 
-type MailgunClient struct {
-	APIKey string          `json:"api_key"`
-	Domain string          `json:"domain"`
-	Client mailgun.Mailgun `json:"-"`
+type SMTPClient struct {
+	Host     string `json:"host"`
+	Port     string `json:"port"`
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
-func NewMailgunClient(apiKey string, domain string) *MailgunClient {
-	panic("not implemented")
+func NewSMTPClient(host string, port string, username string, password string) *SMTPClient {
+	return &SMTPClient{
+		Host:     host,
+		Port:     port,
+		Username: username,
+		Password: password,
+	}
 }
 
-func (c *MailgunClient) Send(ctx context.Context, req model.EmailRequest) error {
-	panic("not implemented")
+func (c *SMTPClient) Send(ctx context.Context, req model.EmailRequest) error {
+	auth := smtp.PlainAuth("", c.Username, c.Password, c.Host)
+
+	to := []string{req.Recipient}
+	msg := []byte("To: " + req.Recipient + "\r\n" +
+		"Subject: " + req.Subject + "\r\n" +
+		"MIME-Version: 1.0\r\n" +
+		"Content-Type: text/html; charset=\"UTF-8\"\r\n" +
+		"\r\n" +
+		req.Body + "\r\n")
+	err := smtp.SendMail(c.Host+":"+c.Port, auth, c.Username, to, msg)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"email-notification-service/internal/model"
+	"encoding/json"
+	"log"
 	"net/http"
 
 	"email-notification-service/internal/service"
@@ -15,17 +18,49 @@ type NotifyHandler struct {
 }
 
 func NewNotifyHandler(notifyService service.NotifyServiceAPI) *NotifyHandler {
-	panic("not implemented")
+	return &NotifyHandler{
+		NotifyService: notifyService,
+	}
 }
 
 func (h *NotifyHandler) RegisterRoutes(mux *http.ServeMux) {
-	panic("not implemented")
+	mux.HandleFunc("POST /notify", h.HandleNotify)
+	mux.HandleFunc("GET /notify/history", h.HandleHistory)
 }
 
 func (h *NotifyHandler) HandleNotify(w http.ResponseWriter, r *http.Request) {
-	panic("not implemented")
+	var req model.EmailRequest
+	err := json.NewDecoder(r.Body).Decode(&req)
+	if err != nil {
+		log.Printf("ERROR internal/handler/notify.go: %s", err.Error())
+		http.Error(w, "error decoding json", http.StatusInternalServerError)
+		return
+	}
+
+	email, err := h.NotifyService.SendEmail(r.Context(), req)
+	if err != nil {
+		log.Printf("ERROR internal/handler/notify.go: %s", err.Error())
+		http.Error(w, "error sending email", http.StatusInternalServerError)
+		return
+	}
+
+	err = json.NewEncoder(w).Encode(email)
+	if err != nil {
+		log.Printf("ERROR internal/handler/notify.go: %s", err.Error())
+		return
+	}
 }
 
 func (h *NotifyHandler) HandleHistory(w http.ResponseWriter, r *http.Request) {
-	panic("not implemented")
+	history, err := h.NotifyService.GetHistory(r.Context())
+	if err != nil {
+		log.Printf("ERROR internal/handler/notify.go: %s", err.Error())
+		http.Error(w, "error sending email", http.StatusInternalServerError)
+		return
+	}
+	err = json.NewEncoder(w).Encode(history)
+	if err != nil {
+		log.Printf("ERROR internal/handler/notify.go: %s", err.Error())
+		return
+	}
 }

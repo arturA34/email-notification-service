@@ -2,4 +2,4 @@ module email-notification-service
 
 go 1.22
 
-require github.com/mailgun/mailgun-go/v4 v4.0.0
+require github.com/joho/godotenv v1.5.1 // indirect
